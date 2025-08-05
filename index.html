@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jacket Registration Status</title>
+  <style>
+    :root {
+      --main-color: #371f28;
+      --accent-color: #6e3b4f;
+      --text-color: #333;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, var(--main-color), var(--accent-color));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px 25px;
+      border-radius: 16px;
+      max-width: 450px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 24px;
+      color: var(--main-color);
+      margin-bottom: 10px;
+    }
+
+    .description {
+      font-size: 15px;
+      color: var(--text-color);
+      margin-bottom: 25px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-bottom: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      background-color: var(--accent-color);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: var(--main-color);
+    }
+
+    #result {
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .note {
+      margin-top: 25px;
+      font-size: 13px;
+      color: #444;
+      line-height: 1.6;
+    }
+
+    .note a {
+      color: var(--accent-color);
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .note a:hover {
+      text-decoration: underline;
+    }
+
+    .credit {
+      font-size: 11px;
+      color: #aaa;
+      margin-top: 25px;
+    }
+
+    @media (max-width: 500px) {
+      h1 { font-size: 20px; }
+      .description, .note { font-size: 14px; }
+      input, button { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Jacket Registration Status</h1>
+    <p class="description">
+      This page allows you to <strong>check the status</strong> of your jacket registration.<br>
+    </p>
+
+    <input type="text" id="seatInput" placeholder="Enter your ID Number" />
+    <button onclick="checkSeat()">Check</button>
+    <p id="result"></p>
+
+    <div class="note" id="telegramMessage">
+      📩 If you didn’t receive a confirmation email (<strong>order number</strong>), a second round of emails will be sent this month to resolve the issue.<br><br>
+      📢 Stay updated through our <a href="https://t.me/+a0dYfbcyHrA3OTlh" target="_blank">Telegram Channel</a>.
+    </div>
+
+    <div class="credit">Programmed by Albara</div>
+  </div>
+
+  <script>
+    function checkSeat() {
+      const seatNumber = document.getElementById("seatInput").value.trim();
+      const result = document.getElementById("result");
+      const telegramMessage = document.getElementById("telegramMessage");
+
+      if (!seatNumber) {
+        result.innerHTML = "⚠️ <span style='color: gray;'>Please enter your ID number.</span>";
+        return;
+      }
+
+      fetch(`check.php?id=${seatNumber}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.status === "✔️" || data.status === "✓") {
+            result.innerHTML = "✅ <span style='color: green;'>Registration confirmed.</span>";
+          } else {
+            result.innerHTML = `🚫 <span style='color: #a00;'>Your registration was not found. You can contact us via <a href='https://t.me/+a0dYfbcyHrA3OTlh' target='_blank'>Telegram</a>.</span>`;
+            telegramMessage.innerHTML = `
+              📩 If you didn’t receive a confirmation email (<strong>order number</strong>), a second round of emails will be sent this month to resolve the issue.<br><br>
+              📢 Stay updated through our <a href='https://t.me/+a0dYfbcyHrA3OTlh' target='_blank'>Telegram Channel</a>.
+            `;
+          }
+        })
+        .catch(() => {
+          result.innerHTML = "⚠️ <span style='color: gray;'>Unable to check registration at the moment.</span>";
+        });
+    }
+  </script>
+</body>
+</html>
